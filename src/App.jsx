@@ -18,6 +18,7 @@ import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import ManageReports from './pages/admin/ManageReports.jsx'
 import AdminReportDetails from './pages/admin/AdminReportDetails.jsx'
 import Notifications from './pages/student/Notifications.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 function HomePage() {
   return (
@@ -114,92 +115,98 @@ function NotFoundPage() {
   return <PlaceholderPage title="404 - Page Not Found" />
 }
 
+
 function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-
       <Route path="/login" element={<Login />} />
-
       <Route path="/register" element={<Register />} />
 
-      <Route
-        path="/student/dashboard"
-        element={
-          <DashboardPage role="student">
-            <StudentDashboard />
-          </DashboardPage>
-        }
-      />
-<Route
-  path="/student/report"
-  element={
-    <DashboardPage role="student">
-      <ReportIssue />
-    </DashboardPage>
-  }
-/>
-<Route
-  path="/student/reports"
-  element={
-    <DashboardPage role="student">
-      <MyReports />
-    </DashboardPage>
-  }
-/>
-<Route
-  path="/student/reports/:id"
-  element={
-    <DashboardPage role="student">
-      <ReportDetails />
-    </DashboardPage>
-  }
-/>
-<Route
-  path="/student/notifications"
-  element={
-    <DashboardPage role="student">
-      <Notifications />
-    </DashboardPage>
-  }
-/>
+      {/* Student-only routes */}
+      <Route element={<ProtectedRoute allowedRole="student" />}>
+        <Route
+          path="/student/dashboard"
+          element={
+            <DashboardPage role="student">
+              <StudentDashboard />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/student/report"
+          element={
+            <DashboardPage role="student">
+              <ReportIssue />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/student/reports"
+          element={
+            <DashboardPage role="student">
+              <MyReports />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/student/reports/:id"
+          element={
+            <DashboardPage role="student">
+              <ReportDetails />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/student/notifications"
+          element={
+            <DashboardPage role="student">
+              <Notifications />
+            </DashboardPage>
+          }
+        />
+      </Route>
 
-<Route
-  path="/admin/notifications"
-  element={
-    <DashboardPage role="admin">
-      <Notifications />
-    </DashboardPage>
-  }
-/>
+      {/* Admin-only routes */}
+      <Route element={<ProtectedRoute allowedRole="admin" />}>
+        <Route
+          path="/admin/dashboard"
+          element={
+            <DashboardPage role="admin">
+              <AdminDashboard />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <DashboardPage role="admin">
+              <ManageReports />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/admin/reports/:id"
+          element={
+            <DashboardPage role="admin">
+              <AdminReportDetails />
+            </DashboardPage>
+          }
+        />
+        <Route
+          path="/admin/notifications"
+          element={
+            <DashboardPage role="admin">
+              <Notifications />
+            </DashboardPage>
+          }
+        />
+      </Route>
 
-      <Route
-  path="/admin/dashboard"
-  element={
-    <DashboardPage role="admin">
-      <AdminDashboard />
-    </DashboardPage>
-  }
-/>
-<Route
-  path="/admin/reports"
-  element={
-    <DashboardPage role="admin">
-      <ManageReports />
-    </DashboardPage>
-  }
-/>
-<Route
-  path="/admin/reports/:id"
-  element={
-    <DashboardPage role="admin">
-      <AdminReportDetails />
-    </DashboardPage>
-  }
-/>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
 
 export default App
+
