@@ -6,21 +6,37 @@ const User = require('../models/User')
 
 const router = express.Router()
 
+
 // Student registration
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body
 
-    // Check required fields
-    if (!name || !email || !password) {
+    // Check required fields and input types
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !name.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide name, email, and password.',
+        message: 'Please provide valid name, email, and password.',
+      })
+    }
+
+    // Validate password length
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be between 8 and 128 characters.',
       })
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ email })
+    const existingUser = await User.findOne({ email: email.trim() })
 
     if (existingUser) {
       return res.status(409).json({
@@ -34,8 +50,8 @@ router.post('/register', async (req, res) => {
 
     // Create new user
     const user = await User.create({
-      name,
-      email,
+      name: name.trim(),
+      email: email.trim(),
       password: hashedPassword,
     })
 
@@ -50,29 +66,35 @@ router.post('/register', async (req, res) => {
       },
     })
   } catch (error) {
-  console.error('Registration error:', error.message)
+    console.error('Registration error:', error.message)
 
-  res.status(500).json({
-    success: false,
-    message: 'Registration failed.',
-  })
-}
+    res.status(500).json({
+      success: false,
+      message: 'Registration failed.',
+    })
+  }
 })
+
 // Student login
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body
 
-    // Check required fields
-    if (!email || !password) {
+    // Check required fields and input types
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide email and password.',
+        message: 'Please provide valid email and password.',
       })
     }
 
     // Find user by email
-    const user = await User.findOne({ email }) 
+    const user = await User.findOne({ email: email.trim() })
 
     if (!user) {
       return res.status(401).json({
@@ -119,4 +141,6 @@ router.post('/login', async (req, res) => {
     })
   }
 })
+
 module.exports = router
+
