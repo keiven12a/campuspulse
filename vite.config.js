@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   test: {
+    include: ['src/test/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
