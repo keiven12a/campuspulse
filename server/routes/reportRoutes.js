@@ -50,6 +50,94 @@ router.post('/', protect, async (req, res) => {
       confirmDuplicate = false,
     } = req.body
 
+    // Validate required text fields
+    if (
+      typeof title !== 'string' ||
+      typeof description !== 'string' ||
+      typeof category !== 'string' ||
+      typeof location !== 'string' ||
+      !title.trim() ||
+      !description.trim() ||
+      !location.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide valid title, description, category, and location.',
+      })
+    }
+
+    // Validate title and description lengths
+    if (title.trim().length < 5 || title.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title must be between 5 and 100 characters.',
+      })
+    }
+
+    if (description.trim().length < 20) {
+      return res.status(400).json({
+        success: false,
+        message: 'Description must be at least 20 characters.',
+      })
+    }
+
+    // Validate category
+    const allowedCategories = [
+      'water',
+      'electricity',
+      'waste',
+      'infrastructure',
+      'safety',
+      'other',
+    ]
+
+    if (!allowedCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a valid report category.',
+      })
+    }
+
+    // Validate coordinates when supplied
+    if (
+      coordinates !== undefined &&
+      coordinates !== null &&
+      (
+        !Array.isArray(coordinates) ||
+        coordinates.length !== 2 ||
+        !coordinates.every(
+          (value) => typeof value === 'number' && Number.isFinite(value)
+        ) ||
+        coordinates[0] < -90 ||
+        coordinates[0] > 90 ||
+        coordinates[1] < -180 ||
+        coordinates[1] > 180
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide valid latitude and longitude coordinates.',
+      })
+    }
+
+    // Validate image URL and duplicate confirmation
+    if (
+      typeof image !== 'string' ||
+      (image && !/^https:\/\/res\.cloudinary\.com\//i.test(image))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid report image URL.',
+      })
+    }
+
+    if (typeof confirmDuplicate !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid duplicate confirmation value.',
+      })
+    }
+
     // Check for similar unresolved reports unless the student confirms submission
     if (!confirmDuplicate) {
       const existingReports = await Report.find({
