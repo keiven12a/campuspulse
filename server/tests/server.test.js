@@ -35,9 +35,9 @@ describe('CampusPulse Backend API', () => {
     assert.equal(response.status, 400)
     assert.equal(response.body.success, false)
     assert.equal(
-      response.body.message,
-      'Please provide name, email, and password.',
-    )
+  response.body.message,
+  'Please provide valid name, email, and password.',
+)
   })
 
   it('POST /api/auth/login should reject missing required fields', async () => {
@@ -51,9 +51,9 @@ describe('CampusPulse Backend API', () => {
     assert.equal(response.status, 400)
     assert.equal(response.body.success, false)
     assert.equal(
-      response.body.message,
-      'Please provide email and password.',
-    )
+  response.body.message,
+  'Please provide valid email and password.',
+)
   })
 
   it('GET /api/reports should reject requests without authentication', async () => {
