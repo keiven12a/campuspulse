@@ -105,7 +105,7 @@ function Dashboard() {
                 </div>
 
                 <p className="mt-4 text-3xl font-bold text-text-primary">
-                  {isLoading ? '...' : item.count}
+                  {isLoading ? '...' : error ? '—' : item.count}
                 </p>
 
                 <p className="mt-1 text-sm text-text-secondary">
