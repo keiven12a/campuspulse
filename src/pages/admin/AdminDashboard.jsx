@@ -125,7 +125,7 @@ function AdminDashboard() {
                 </div>
 
                <p className="mt-3 text-2xl font-bold text-text-primary">
-                  {isLoading ? '...' : item.count}
+                 {isLoading ? '...' : error ? '—' : item.count}
                 </p>
 
                <p className="mt-1 text-xs text-text-secondary">
