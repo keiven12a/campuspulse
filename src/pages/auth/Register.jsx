@@ -25,14 +25,21 @@ const [successMessage, setSuccessMessage] = useState('')
 
   const [serverError, setServerError] = useState('')
   // Handle input changes
-  const handleChange = (event) => {
-    const { name, value } = event.target
+const handleChange = (event) => {
+  const { name, value } = event.target
 
-    setFormData((previousData) => ({
-      ...previousData,
-      [name]: value,
-    }))
-  }
+  setFormData((previousData) => ({
+    ...previousData,
+    [name]: value,
+  }))
+
+  // Clear the validation error for the field being edited
+  setErrors((previousErrors) => {
+    const updatedErrors = { ...previousErrors }
+    delete updatedErrors[name]
+    return updatedErrors
+  })
+}
 
   // Validate registration form
   const validateForm = () => {
