@@ -14,6 +14,7 @@ function Notifications() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isMarkingAll, setIsMarkingAll] = useState(false)
+  const [markingNotificationId, setMarkingNotificationId] = useState(null)
 const { user } = useAuth()
 const isAdmin = user?.role === 'admin'
 
@@ -47,35 +48,42 @@ const reportPath = (reportId) =>
   ).length
 
   const handleMarkAsRead = async (notificationId) => {
-    try {
-      await markNotificationAsRead(notificationId)
+  try {
+    setMarkingNotificationId(notificationId)
+    setError('')
 
-      setNotifications((currentNotifications) =>
-        currentNotifications.map((notification) =>
-          notification._id === notificationId
-            ? { ...notification, isRead: true }
-            : notification
-        )
+    await markNotificationAsRead(notificationId)
+
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) =>
+        notification._id === notificationId
+          ? { ...notification, isRead: true }
+          : notification
       )
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          'Could not mark notification as read.'
-      )
-    }
+    )
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        'Could not mark notification as read.'
+    )
+  } finally {
+    setMarkingNotificationId(null)
   }
+}
 
   const handleMarkAllAsRead = async () => {
-    try {
-      setIsMarkingAll(true)
-      await markAllNotificationsAsRead()
+  try {
+    setIsMarkingAll(true)
+    setError('')
 
-      setNotifications((currentNotifications) =>
-        currentNotifications.map((notification) => ({
-          ...notification,
-          isRead: true,
-        }))
-      )
+    await markAllNotificationsAsRead()
+
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) => ({
+        ...notification,
+        isRead: true,
+      }))
+    )
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -202,13 +210,16 @@ const reportPath = (reportId) =>
                     )}
 
                     {!notification.isRead && (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkAsRead(notification._id)}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        Mark as read
-                      </button>
+           <button
+                  type="button"
+                  onClick={() => handleMarkAsRead(notification._id)}
+                  disabled={markingNotificationId !== null}
+                  className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {markingNotificationId === notification._id
+                    ? 'Updating...'
+                    : 'Mark as read'}
+          </button>
                     )}
                   </div>
                 </div>
