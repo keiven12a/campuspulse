@@ -37,7 +37,9 @@ const [updateSuccess, setUpdateSuccess] = useState('')
         setError('')
 
         const response = await getAdminReportById(id)
-        setReport(response.report)
+
+setReport(response.report)
+setNewStatus(response.report.status)
       } catch (error) {
         setError(
           error.response?.data?.message ||
@@ -66,6 +68,7 @@ const [updateSuccess, setUpdateSuccess] = useState('')
       )
 
       setReport(response.report)
+      setNewStatus(response.report.status)
       setAdminNote('')
       setUpdateSuccess('Report status updated successfully.')
     } catch (error) {
