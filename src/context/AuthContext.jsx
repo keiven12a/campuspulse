@@ -2,11 +2,16 @@ import { useState } from 'react'
 import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('campuspulse_user')
-    return savedUser ? JSON.parse(savedUser) : null
+    const [user, setUser] = useState(() => {
+    try {
+      const savedUser = localStorage.getItem('campuspulse_user')
+      return savedUser ? JSON.parse(savedUser) : null
+    } catch {
+      localStorage.removeItem('campuspulse_user')
+      localStorage.removeItem('campuspulse_token')
+      return null
+    }
   })
-
   const [token, setToken] = useState(() => {
     return localStorage.getItem('campuspulse_token')
   })
