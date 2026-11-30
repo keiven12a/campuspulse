@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Card from '../../components/common/Card.jsx'
 import Input from '../../components/common/Input.jsx'
 import Textarea from '../../components/common/Textarea.jsx'
@@ -23,6 +23,13 @@ function ReportIssue() {
   // Image upload states
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
+  useEffect(() => {
+  return () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview)
+    }
+  }
+}, [imagePreview])
   const [imageError, setImageError] = useState('')
 
   // Form states
