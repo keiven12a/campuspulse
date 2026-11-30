@@ -249,14 +249,18 @@ function MyReports() {
           </div>
         ) : (
           <Card className="py-10 text-center">
-            <h2 className="text-lg font-semibold text-text-primary">
-              No reports found
-            </h2>
+  <h2 className="text-lg font-semibold text-text-primary">
+    {reports.length === 0
+      ? 'You haven’t submitted any reports yet'
+      : 'No matching reports found'}
+  </h2>
 
-            <p className="mt-2 text-sm text-text-secondary">
-              Try changing your search or filter selections.
-            </p>
-          </Card>
+  <p className="mt-2 text-sm text-text-secondary">
+    {reports.length === 0
+      ? 'Submit your first campus issue report to get started.'
+      : 'Try changing your search or filter selections.'}
+  </p>
+</Card>
         )
       )}
 
