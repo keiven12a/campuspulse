@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   MapContainer,
   TileLayer,
@@ -29,6 +30,8 @@ const CampusMap = ({
   campusId,
   onCampusChange,
 }) => {
+  const { t } = useTranslation()
+
   const [internalCampusId, setInternalCampusId] = useState(
     campusLocations[0].id
   )
@@ -74,7 +77,7 @@ const CampusMap = ({
           htmlFor="campus-select"
           className="mb-2 block text-sm font-medium text-gray-700"
         >
-          Select campus
+          {t('campusMap.selectCampus')}
         </label>
 
         <select
@@ -96,7 +99,7 @@ const CampusMap = ({
         center={selectedCampus.coordinates}
         zoom={15}
         scrollWheelZoom={true}
-        className="h-[450px] w-full rounded-xl"
+       className="h-112.5 w-full rounded-xl"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -124,7 +127,7 @@ const CampusMap = ({
                 <br />
                 {report.category}
                 <br />
-                Status: {report.status}
+                {t('campusMap.status')}: {report.status}
               </Popup>
             </Marker>
           )
@@ -133,13 +136,13 @@ const CampusMap = ({
         {/* Selected report location */}
         {selectedLocation && (
           <Marker position={selectedLocation}>
-            <Popup>Selected report location</Popup>
+            <Popup>{t('campusMap.selectedLocation')}</Popup>
           </Marker>
         )}
       </MapContainer>
 
       <p className="text-sm text-gray-600">
-        Click on the map to select the location of your report.
+        {t('campusMap.clickInstruction')}
       </p>
     </div>
   )
