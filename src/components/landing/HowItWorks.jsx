@@ -4,24 +4,26 @@ import {
   Activity,
   CheckCircle2,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 function HowItWorks() {
+  const { t } = useTranslation()
+
   return (
     <section className="bg-background px-5 py-16 sm:px-6 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
         {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
           <span className="text-sm font-semibold uppercase tracking-widest text-primary">
-            How It Works
+            {t('landing.howItWorks.badge')}
           </span>
 
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">
-            Making campus improvements simple
+            {t('landing.howItWorks.title')}
           </h2>
 
           <p className="mt-5 text-base leading-7 text-text-secondary sm:text-lg sm:leading-8">
-            CampusPulse makes it easier for students to report
-            campus problems and follow them until they are resolved.
+            {t('landing.howItWorks.description')}
           </p>
         </div>
 
@@ -34,16 +36,15 @@ function HowItWorks() {
             </div>
 
             <span className="mt-6 block text-sm font-semibold text-primary">
-              STEP 01
+              {t('landing.howItWorks.step1.label')}
             </span>
 
             <h3 className="mt-2 text-lg font-semibold text-text-primary">
-              Report an Issue
+              {t('landing.howItWorks.step1.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Notice a problem on campus? Submit a report with
-              its details, category, and location.
+              {t('landing.howItWorks.step1.description')}
             </p>
           </div>
 
@@ -54,16 +55,15 @@ function HowItWorks() {
             </div>
 
             <span className="mt-6 block text-sm font-semibold text-primary">
-              STEP 02
+              {t('landing.howItWorks.step2.label')}
             </span>
 
             <h3 className="mt-2 text-lg font-semibold text-text-primary">
-              Track Progress
+              {t('landing.howItWorks.step2.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Follow your submitted report and see updates as
-              campus administrators work on the issue.
+              {t('landing.howItWorks.step2.description')}
             </p>
           </div>
 
@@ -74,16 +74,15 @@ function HowItWorks() {
             </div>
 
             <span className="mt-6 block text-sm font-semibold text-primary">
-              STEP 03
+              {t('landing.howItWorks.step3.label')}
             </span>
 
             <h3 className="mt-2 text-lg font-semibold text-text-primary">
-              See It Resolved
+              {t('landing.howItWorks.step3.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Administrators take action, resolve reported
-              problems, and update their status.
+              {t('landing.howItWorks.step3.description')}
             </p>
           </div>
         </div>
