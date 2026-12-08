@@ -4,8 +4,11 @@ import {
   MessageSquareText,
   Building2,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 function IntroductionSection() {
+  const { t } = useTranslation()
+
   return (
     <section className="bg-surface px-5 py-16 sm:px-6 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
@@ -13,17 +16,15 @@ function IntroductionSection() {
         {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
           <span className="text-sm font-semibold uppercase tracking-widest text-primary">
-            About CampusPulse
+            {t('landing.introduction.badge')}
           </span>
 
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">
-            Your voice can make a difference on campus
+            {t('landing.introduction.title')}
           </h2>
 
           <p className="mt-5 text-base leading-7 text-text-secondary sm:text-lg sm:leading-8">
-            CampusPulse is a campus community platform that connects
-            students and campus administrators to identify, report,
-            track, and resolve everyday campus problems.
+            {t('landing.introduction.description')}
           </p>
         </div>
 
@@ -37,12 +38,11 @@ function IntroductionSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              A Voice for Students
+              {t('landing.introduction.studentsTitle')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Students can report problems around campus and
-              share concerns that affect their daily experience.
+              {t('landing.introduction.studentsDescription')}
             </p>
           </div>
 
@@ -53,12 +53,11 @@ function IntroductionSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Transparent Communication
+              {t('landing.introduction.communicationTitle')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Students can follow the progress of their reports
-              and stay informed about actions being taken.
+              {t('landing.introduction.communicationDescription')}
             </p>
           </div>
 
@@ -69,12 +68,11 @@ function IntroductionSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Better Campus Management
+              {t('landing.introduction.managementTitle')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Administrators can organize reported issues,
-              manage responses, and help improve campus facilities.
+              {t('landing.introduction.managementDescription')}
             </p>
           </div>
 
