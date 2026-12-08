@@ -5,25 +5,26 @@ import {
   Users,
   ClipboardCheck,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 function BenefitsSection() {
+  const { t } = useTranslation()
+
   return (
     <section className="bg-surface px-5 py-16 sm:px-6 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
         {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
           <span className="text-sm font-semibold uppercase tracking-widest text-primary">
-            Why CampusPulse?
+            {t('landing.benefits.badge')}
           </span>
 
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">
-            A better way to improve campus life
+            {t('landing.benefits.title')}
           </h2>
 
           <p className="mt-5 text-base leading-7 text-text-secondary sm:text-lg sm:leading-8">
-            CampusPulse brings students and administrators together
-            to make campus problem-solving easier, clearer, and
-            more organized.
+            {t('landing.benefits.description')}
           </p>
         </div>
 
@@ -36,12 +37,11 @@ function BenefitsSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Easy Issue Reporting
+              {t('landing.benefits.item1.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Report campus problems in one convenient place
-              with useful details and location information.
+              {t('landing.benefits.item1.description')}
             </p>
           </div>
 
@@ -52,12 +52,11 @@ function BenefitsSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Transparent Updates
+              {t('landing.benefits.item2.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Stay informed by following report progress and
-              updates from campus administrators.
+              {t('landing.benefits.item2.description')}
             </p>
           </div>
 
@@ -68,12 +67,11 @@ function BenefitsSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Student Participation
+              {t('landing.benefits.item3.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Give students an opportunity to share concerns
-              and contribute to a better campus environment.
+              {t('landing.benefits.item3.description')}
             </p>
           </div>
 
@@ -84,12 +82,11 @@ function BenefitsSection() {
             </div>
 
             <h3 className="mt-5 text-lg font-semibold text-text-primary">
-              Organized Management
+              {t('landing.benefits.item4.title')}
             </h3>
 
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              Help administrators organize reports, prioritize
-              issues, and manage resolutions efficiently.
+              {t('landing.benefits.item4.description')}
             </p>
           </div>
         </div>
