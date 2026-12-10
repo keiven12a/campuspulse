@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
   FilePlus,
@@ -14,34 +15,35 @@ import {
 
 function Sidebar({ role = 'student' }) {
   const [isOpen, setIsOpen] = useState(false)
+  const { t } = useTranslation()
 
   const studentLinks = [
     {
-      name: 'Dashboard',
+      name: t('sidebar.dashboard'),
       path: '/student/dashboard',
       icon: LayoutDashboard,
       available: true,
     },
     {
-  name: 'Report an Issue',
-  path: '/student/report',
-  icon: FilePlus,
-  available: true,
-},
+      name: t('sidebar.reportIssue'),
+      path: '/student/report',
+      icon: FilePlus,
+      available: true,
+    },
     {
-  name: 'My Reports',
-  path: '/student/reports',
-  icon: ClipboardList,
-  available: true,
-},
+      name: t('sidebar.myReports'),
+      path: '/student/reports',
+      icon: ClipboardList,
+      available: true,
+    },
     {
-      name: 'Map View',
+      name: t('sidebar.mapView'),
       path: '#',
       icon: Map,
       available: false,
     },
     {
-      name: 'Settings',
+      name: t('sidebar.settings'),
       path: '#',
       icon: Settings,
       available: false,
@@ -50,25 +52,25 @@ function Sidebar({ role = 'student' }) {
 
   const adminLinks = [
     {
-      name: 'Dashboard',
+      name: t('sidebar.dashboard'),
       path: '/admin/dashboard',
       icon: LayoutDashboard,
       available: true,
     },
     {
-  name: 'Manage Reports',
-  path: '/admin/reports',
-  icon: FolderKanban,
-  available: true,
-},
+      name: t('sidebar.manageReports'),
+      path: '/admin/reports',
+      icon: FolderKanban,
+      available: true,
+    },
     {
-      name: 'Map View',
+      name: t('sidebar.mapView'),
       path: '#',
       icon: Map,
       available: false,
     },
     {
-      name: 'Settings',
+      name: t('sidebar.settings'),
       path: '#',
       icon: Settings,
       available: false,
@@ -84,12 +86,12 @@ function Sidebar({ role = 'student' }) {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="m-4 flex items-center gap-2 rounded-lg border border-border bg-surface p-2 text-text-primary md:hidden"
-        aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}
+        aria-label={isOpen ? t('sidebar.closeSidebar') : t('sidebar.openSidebar')}
         aria-expanded={isOpen}
       >
         {isOpen ? <X size={20} /> : <Menu size={20} />}
         <span className="text-sm font-medium">
-          {isOpen ? 'Close Menu' : 'Open Menu'}
+          {isOpen ? t('sidebar.closeMenu') : t('sidebar.openMenu')}
         </span>
       </button>
 
@@ -101,7 +103,9 @@ function Sidebar({ role = 'student' }) {
       >
         <div className="p-5">
           <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-            {role === 'admin' ? 'Administration' : 'Student Menu'}
+            {role === 'admin'
+              ? t('sidebar.administration')
+              : t('sidebar.studentMenu')}
           </p>
 
           <nav className="flex flex-col gap-2">
@@ -112,7 +116,7 @@ function Sidebar({ role = 'student' }) {
                 return (
                   <div
                     key={link.name}
-                    title="Coming soon"
+                    title={t('sidebar.comingSoon')}
                     className="flex cursor-not-allowed items-center justify-between rounded-lg px-4 py-3 text-sm text-text-secondary opacity-60"
                   >
                     <span className="flex items-center gap-3">
@@ -120,7 +124,7 @@ function Sidebar({ role = 'student' }) {
                       {link.name}
                     </span>
 
-                    <span className="text-xs">Soon</span>
+                    <span className="text-xs">{t('sidebar.soon')}</span>
                   </div>
                 )
               }
