@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   FileText,
   Clock,
@@ -16,6 +17,8 @@ import Badge from '../../components/common/Badge.jsx'
 import api from '../../services/api'
 
 function AdminDashboard() {
+  const { t, i18n } = useTranslation()
+
   const [statistics, setStatistics] = useState({
     totalReports: 0,
     pendingReports: 0,
@@ -38,7 +41,7 @@ function AdminDashboard() {
       } catch (error) {
         setError(
           error.response?.data?.message ||
-            'Unable to load administrator dashboard data.'
+            t('adminDashboardPage.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -46,37 +49,37 @@ function AdminDashboard() {
     }
 
     fetchDashboardData()
-  }, [])
+  }, [t])
 
   const summaryCards = [
     {
-      title: 'Total Reports',
+      title: t('adminDashboardPage.totalReports'),
       count: statistics.totalReports,
-      description: 'All submitted campus reports',
+      description: t('adminDashboardPage.totalReportsDescription'),
       icon: FileText,
     },
     {
-      title: 'Pending Reports',
+      title: t('adminDashboardPage.pendingReports'),
       count: statistics.pendingReports,
-      description: 'Awaiting administrator review',
+      description: t('adminDashboardPage.pendingReportsDescription'),
       icon: Clock,
     },
     {
-      title: 'In Progress',
+      title: t('adminDashboardPage.inProgress'),
       count: statistics.inProgressReports,
-      description: 'Currently being investigated',
+      description: t('adminDashboardPage.inProgressDescription'),
       icon: Activity,
     },
     {
-      title: 'Resolved Reports',
+      title: t('adminDashboardPage.resolvedReports'),
       count: statistics.resolvedReports,
-      description: 'Successfully resolved reports',
+      description: t('adminDashboardPage.resolvedReportsDescription'),
       icon: CheckCircle,
     },
     {
-      title: 'Rejected Reports',
+      title: t('adminDashboardPage.rejectedReports'),
       count: statistics.rejectedReports,
-      description: 'Reports rejected after review',
+      description: t('adminDashboardPage.rejectedReportsDescription'),
       icon: XCircle,
     },
   ]
@@ -85,21 +88,21 @@ function AdminDashboard() {
     <div className="space-y-8">
       <section>
         <p className="text-sm font-medium text-primary">
-          Administration
+          {t('adminDashboardPage.administration')}
         </p>
 
         <h1 className="mt-2 text-3xl font-bold text-text-primary">
-          Admin Dashboard
+          {t('adminDashboardPage.title')}
         </h1>
 
         <p className="mt-2 text-text-secondary">
-          Monitor campus issues and review recently submitted reports.
+          {t('adminDashboardPage.subtitle')}
         </p>
       </section>
 
       <section>
         <h2 className="mb-4 text-xl font-semibold text-text-primary">
-          Reports Overview
+          {t('adminDashboardPage.reportsOverview')}
         </h2>
 
         {error && (
@@ -124,11 +127,11 @@ function AdminDashboard() {
                   </div>
                 </div>
 
-               <p className="mt-3 text-2xl font-bold text-text-primary">
-                 {isLoading ? '...' : error ? '—' : item.count}
+                <p className="mt-3 text-2xl font-bold text-text-primary">
+                  {isLoading ? '...' : error ? '—' : item.count}
                 </p>
 
-               <p className="mt-1 text-xs text-text-secondary">
+                <p className="mt-1 text-xs text-text-secondary">
                   {item.description}
                 </p>
               </Card>
@@ -140,11 +143,11 @@ function AdminDashboard() {
       <section>
         <div className="mb-4">
           <h2 className="text-xl font-semibold text-text-primary">
-            Recent Reports
+            {t('adminDashboardPage.recentReports')}
           </h2>
 
           <p className="mt-1 text-sm text-text-secondary">
-            The latest campus issues submitted by students.
+            {t('adminDashboardPage.recentReportsSubtitle')}
           </p>
         </div>
 
@@ -152,7 +155,7 @@ function AdminDashboard() {
           <Card padding="medium">
             <div className="flex items-center gap-2 text-sm text-text-secondary">
               <LoaderCircle size={16} className="animate-spin" />
-              Loading recent reports...
+              {t('adminDashboardPage.loadingRecentReports')}
             </div>
           </Card>
         )}
@@ -160,7 +163,7 @@ function AdminDashboard() {
         {!isLoading && !error && recentReports.length === 0 && (
           <Card padding="medium">
             <p className="text-sm text-text-secondary">
-              No reports have been submitted yet.
+              {t('adminDashboardPage.noReports')}
             </p>
           </Card>
         )}
@@ -176,17 +179,22 @@ function AdminDashboard() {
                     </h3>
 
                     <p className="mt-1 text-sm capitalize text-text-secondary">
-                      {report.category}
+                      {t(`categories.${report.category?.toLowerCase()}`, {
+                        defaultValue: report.category,
+                      })}
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-secondary">
                       <span className="flex items-center gap-1">
                         <User size={14} />
-                        {report.reporter?.name || 'Unknown reporter'}
+                        {report.reporter?.name ||
+                          t('adminDashboardPage.unknownReporter')}
                       </span>
 
                       <span>
-                        {new Date(report.createdAt).toLocaleDateString()}
+                        {new Date(report.createdAt).toLocaleDateString(
+                          i18n.language === 'am' ? 'am-ET' : 'en-US'
+                        )}
                       </span>
                     </div>
                   </div>
@@ -199,7 +207,7 @@ function AdminDashboard() {
                       className="inline-flex items-center gap-2 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
                     >
                       <Eye size={16} />
-                      View Details
+                      {t('adminDashboardPage.viewDetails')}
                     </Link>
                   </div>
                 </div>
