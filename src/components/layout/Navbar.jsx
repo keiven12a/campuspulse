@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Menu, X, Bell } from 'lucide-react'
 import { useAuth } from '../../context/useAuth'
 import { getUnreadNotificationCount } from '../../services/notificationService'
+import { useTranslation } from 'react-i18next'
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -11,7 +12,7 @@ function Navbar() {
 
   const { user, isAuthenticated, logout } = useAuth()
   const navigate = useNavigate()
-
+const { i18n } = useTranslation()
   const navLinkStyles = ({ isActive }) =>
     `font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${
       isActive
@@ -90,6 +91,15 @@ function Navbar() {
 
         {/* Desktop navigation */}
         <div className="hidden items-center gap-8 md:flex">
+          <select
+  value={i18n.resolvedLanguage || 'en'}
+  onChange={(e) => i18n.changeLanguage(e.target.value)}
+  aria-label="Select language"
+  className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary"
+>
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+</select>
           <NavLink to="/" className={navLinkStyles}>
             Home
           </NavLink>
@@ -165,10 +175,19 @@ function Navbar() {
 
       {/* Mobile navigation */}
       {isMenuOpen && (
-        <div
+        <div 
           id="mobile-navigation"
           className="flex flex-col gap-5 border-t border-border bg-surface px-5 py-5 sm:px-6 md:hidden"
         >
+          <select
+  value={i18n.resolvedLanguage || 'en'}
+  onChange={(e) => i18n.changeLanguage(e.target.value)}
+  aria-label="Select language"
+  className="w-full rounded-lg border border-border bg-surface px-3 py-3 text-sm text-text-primary"
+>
+  <option value="en">English</option>
+  <option value="am">አማርኛ</option>
+</select>
           <NavLink
             to="/"
             className={navLinkStyles}
