@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
   MapPin,
@@ -18,17 +19,18 @@ import {
 
 function AdminReportDetails() {
   const { id } = useParams()
+  const { t, i18n } = useTranslation()
 
- const [report, setReport] = useState(null)
-const [isLoading, setIsLoading] = useState(true)
-const [error, setError] = useState('')
+  const [report, setReport] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
-// Status update form state
-const [newStatus, setNewStatus] = useState('pending')
-const [adminNote, setAdminNote] = useState('')
-const [isUpdating, setIsUpdating] = useState(false)
-const [updateError, setUpdateError] = useState('')
-const [updateSuccess, setUpdateSuccess] = useState('')
+  // Status update form state
+  const [newStatus, setNewStatus] = useState('pending')
+  const [adminNote, setAdminNote] = useState('')
+  const [isUpdating, setIsUpdating] = useState(false)
+  const [updateError, setUpdateError] = useState('')
+  const [updateSuccess, setUpdateSuccess] = useState('')
 
   useEffect(() => {
     async function fetchReport() {
@@ -38,12 +40,12 @@ const [updateSuccess, setUpdateSuccess] = useState('')
 
         const response = await getAdminReportById(id)
 
-setReport(response.report)
-setNewStatus(response.report.status)
+        setReport(response.report)
+        setNewStatus(response.report.status)
       } catch (error) {
         setError(
           error.response?.data?.message ||
-           'Failed to load report details.'
+            t('adminReportDetailsPage.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -51,8 +53,9 @@ setNewStatus(response.report.status)
     }
 
     fetchReport()
-  }, [id])
-    // Update report status and save administrator note
+  }, [id, t])
+
+  // Update report status and save administrator note
   const handleStatusUpdate = async (event) => {
     event.preventDefault()
 
@@ -70,22 +73,34 @@ setNewStatus(response.report.status)
       setReport(response.report)
       setNewStatus(response.report.status)
       setAdminNote('')
-      setUpdateSuccess('Report status updated successfully.')
+      setUpdateSuccess(t('adminReportDetailsPage.updateSuccess'))
     } catch (error) {
       setUpdateError(
         error.response?.data?.message ||
-        'Failed to update report status.'
+          t('adminReportDetailsPage.updateError')
       )
     } finally {
       setIsUpdating(false)
     }
   }
 
+  const formatDate = (date) => {
+    return new Date(date).toLocaleString(
+      i18n.language === 'am' ? 'am-ET' : 'en-US'
+    )
+  }
+
+  const getStatusLabel = (status) => {
+    return t(`status.${status}`, {
+      defaultValue: status?.replace('-', ' '),
+    })
+  }
+
   if (isLoading) {
     return (
       <Card padding="medium">
         <p className="text-sm text-text-secondary">
-          Loading report details...
+          {t('adminReportDetailsPage.loading')}
         </p>
       </Card>
     )
@@ -103,7 +118,7 @@ setNewStatus(response.report.status)
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft size={16} />
-          Back to Manage Reports
+          {t('adminReportDetailsPage.backToReports')}
         </Link>
       </Card>
     )
@@ -120,20 +135,20 @@ setNewStatus(response.report.status)
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft size={16} />
-        Back to Manage Reports
+        {t('adminReportDetailsPage.backToReports')}
       </Link>
 
       <section>
         <p className="text-sm font-medium text-primary">
-          Administration
+          {t('adminReportDetailsPage.administration')}
         </p>
 
         <h1 className="mt-2 text-3xl font-bold text-text-primary">
-          Report Details
+          {t('adminReportDetailsPage.title')}
         </h1>
 
         <p className="mt-2 text-text-secondary">
-          Inspect the submitted campus issue and its progress.
+          {t('adminReportDetailsPage.subtitle')}
         </p>
       </section>
 
@@ -145,81 +160,97 @@ setNewStatus(response.report.status)
             </h2>
 
             <span className="mt-3 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium capitalize text-primary">
-              {report.category}
+              {t(`categories.${report.category?.toLowerCase()}`, {
+                defaultValue: report.category,
+              })}
             </span>
           </div>
 
           <Badge status={report.status} />
         </div>
-<div className="rounded-xl border border-border bg-surface p-5">
-  <h3 className="text-lg font-semibold text-text-primary">
-    Update Report Status
-  </h3>
 
-  <form onSubmit={handleStatusUpdate} className="mt-4 space-y-4">
-    <div>
-      <label
-        htmlFor="report-status"
-        className="mb-2 block text-sm font-medium text-text-primary"
-      >
-        New status
-      </label>
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <h3 className="text-lg font-semibold text-text-primary">
+            {t('adminReportDetailsPage.updateStatus')}
+          </h3>
 
-      <select
-        id="report-status"
-        value={newStatus}
-        onChange={(event) => setNewStatus(event.target.value)}
-        className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
-      >
-        <option value="pending">Pending</option>
-        <option value="in-progress">In Progress</option>
-        <option value="resolved">Resolved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-    </div>
+          <form onSubmit={handleStatusUpdate} className="mt-4 space-y-4">
+            <div>
+              <label
+                htmlFor="report-status"
+                className="mb-2 block text-sm font-medium text-text-primary"
+              >
+                {t('adminReportDetailsPage.newStatus')}
+              </label>
 
-    <div>
-      <label
-        htmlFor="admin-note"
-        className="mb-2 block text-sm font-medium text-text-primary"
-      >
-        Administrator note
-      </label>
+              <select
+                id="report-status"
+                value={newStatus}
+                onChange={(event) => setNewStatus(event.target.value)}
+                className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
+              >
+                <option value="pending">
+                  {t('status.pending', { defaultValue: 'Pending' })}
+                </option>
+                <option value="in-progress">
+                  {t('status.in-progress', {
+                    defaultValue: 'In Progress',
+                  })}
+                </option>
+                <option value="resolved">
+                  {t('status.resolved', { defaultValue: 'Resolved' })}
+                </option>
+                <option value="rejected">
+                  {t('status.rejected', { defaultValue: 'Rejected' })}
+                </option>
+              </select>
+            </div>
 
-      <textarea
-        id="admin-note"
-        value={adminNote}
-        onChange={(event) => setAdminNote(event.target.value)}
-        placeholder="Explain the status update..."
-        rows={3}
-        className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
-      />
-    </div>
+            <div>
+              <label
+                htmlFor="admin-note"
+                className="mb-2 block text-sm font-medium text-text-primary"
+              >
+                {t('adminReportDetailsPage.administratorNote')}
+              </label>
 
-    {updateError && (
-      <p className="text-sm text-red-600" role="alert">
-        {updateError}
-      </p>
-    )}
+              <textarea
+                id="admin-note"
+                value={adminNote}
+                onChange={(event) => setAdminNote(event.target.value)}
+                placeholder={t('adminReportDetailsPage.notePlaceholder')}
+                rows={3}
+                className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
+              />
+            </div>
 
-    {updateSuccess && (
-      <p className="text-sm text-green-600" role="status">
-        {updateSuccess}
-      </p>
-    )}
+            {updateError && (
+              <p className="text-sm text-red-600" role="alert">
+                {updateError}
+              </p>
+            )}
 
-    <button
-      type="submit"
-      disabled={isUpdating}
-      className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      {isUpdating ? 'Saving...' : 'Save Status Update'}
-    </button>
-  </form>
-</div>
+            {updateSuccess && (
+              <p className="text-sm text-green-600" role="status">
+                {updateSuccess}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isUpdating}
+              className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isUpdating
+                ? t('adminReportDetailsPage.saving')
+                : t('adminReportDetailsPage.saveUpdate')}
+            </button>
+          </form>
+        </div>
+
         <div>
           <h3 className="mb-2 text-sm font-semibold text-text-primary">
-            Description
+            {t('adminReportDetailsPage.description')}
           </h3>
 
           <p className="text-sm leading-7 text-text-secondary">
@@ -230,12 +261,12 @@ setNewStatus(response.report.status)
         {report.image && (
           <div>
             <h3 className="mb-2 text-sm font-semibold text-text-primary">
-              Attached Image
+              {t('adminReportDetailsPage.attachedImage')}
             </h3>
 
             <img
               src={report.image}
-              alt="Submitted campus issue"
+              alt={t('adminReportDetailsPage.imageAlt')}
               className="max-h-96 w-full rounded-lg border border-border object-cover"
             />
           </div>
@@ -246,9 +277,12 @@ setNewStatus(response.report.status)
             <User size={18} className="mt-1 text-primary" />
 
             <div>
-              <p className="text-xs text-text-secondary">Reported by</p>
+              <p className="text-xs text-text-secondary">
+                {t('adminReportDetailsPage.reportedBy')}
+              </p>
               <p className="mt-1 text-sm font-medium text-text-primary">
-                {report.reporter?.name || 'Unknown reporter'}
+                {report.reporter?.name ||
+                  t('adminReportDetailsPage.unknownReporter')}
               </p>
               <p className="text-xs text-text-secondary">
                 {report.reporter?.email || ''}
@@ -260,7 +294,9 @@ setNewStatus(response.report.status)
             <MapPin size={18} className="mt-1 text-primary" />
 
             <div>
-              <p className="text-xs text-text-secondary">Location</p>
+              <p className="text-xs text-text-secondary">
+                {t('adminReportDetailsPage.location')}
+              </p>
               <p className="mt-1 text-sm font-medium text-text-primary">
                 {report.location}
               </p>
@@ -271,9 +307,11 @@ setNewStatus(response.report.status)
             <CalendarDays size={18} className="mt-1 text-primary" />
 
             <div>
-              <p className="text-xs text-text-secondary">Date submitted</p>
+              <p className="text-xs text-text-secondary">
+                {t('adminReportDetailsPage.dateSubmitted')}
+              </p>
               <p className="mt-1 text-sm font-medium text-text-primary">
-                {new Date(report.createdAt).toLocaleString()}
+                {formatDate(report.createdAt)}
               </p>
             </div>
           </div>
@@ -284,7 +322,7 @@ setNewStatus(response.report.status)
             <History size={18} className="text-primary" />
 
             <h3 className="text-sm font-semibold text-text-primary">
-              Status Timeline
+              {t('adminReportDetailsPage.statusTimeline')}
             </h3>
           </div>
 
@@ -305,7 +343,7 @@ setNewStatus(response.report.status)
 
                   <div className="flex-1 pb-2">
                     <p className="text-sm font-semibold capitalize text-text-primary">
-                      {entry.status.replace('-', ' ')}
+                      {getStatusLabel(entry.status)}
                     </p>
 
                     {entry.note && (
@@ -315,7 +353,7 @@ setNewStatus(response.report.status)
                     )}
 
                     <p className="mt-1 text-xs text-text-secondary">
-                      {new Date(entry.changedAt).toLocaleString()}
+                      {formatDate(entry.changedAt)}
                     </p>
                   </div>
                 </div>
@@ -323,7 +361,7 @@ setNewStatus(response.report.status)
             </div>
           ) : (
             <p className="text-sm text-text-secondary">
-              No status history recorded yet.
+              {t('adminReportDetailsPage.noStatusHistory')}
             </p>
           )}
         </div>
