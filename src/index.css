@@ -1,52 +1,43 @@
-
 @import "tailwindcss";
 
-/* CampusPulse design tokens */
+/* CampusPulse dark theme — CSS-only; application logic and markup remain unchanged. */
 @theme {
-  --color-primary: #2563eb;
-  --color-primary-dark: #1e3a8a;
-  --color-accent: #0f766e;
+  --color-primary: #7aa2ff;
+  --color-primary-dark: #4f7ff0;
+  --color-accent: #55d6c2;
 
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
+  --color-background: #0b1220;
+  --color-surface: #111c2e;
 
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #64748b;
+  --color-text-primary: #edf3ff;
+  --color-text-secondary: #a8b6cc;
 
-  --color-border: #e2e8f0;
+  --color-border: #293951;
 
-  --color-pending: #d97706;
-  --color-in-progress: #2563eb;
-  --color-resolved: #15803d;
-  --color-rejected: #dc2626;
+  --color-pending: #fbbf24;
+  --color-in-progress: #7aa2ff;
+  --color-resolved: #4ade80;
+  --color-rejected: #fb7185;
 }
 
-/* Global styles */
 :root {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
   color: var(--color-text-primary);
   background: var(--color-background);
-  color-scheme: light;
-
+  color-scheme: dark;
   font-optical-sizing: auto;
 }
 
-/* Consistent box sizing */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-/* Page behavior */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  background: var(--color-background);
 }
 
 body {
@@ -54,33 +45,78 @@ body {
   min-width: 320px;
   min-height: 100vh;
   line-height: 1.5;
+  color: var(--color-text-primary);
   background: var(--color-background);
 }
 
-/* React root */
 #root {
   min-height: 100vh;
+  background: var(--color-background);
 }
 
-/* Consistent form typography */
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
+button, input, textarea, select { font: inherit; }
 
-/* Accessible keyboard focus */
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
-/* Respect reduced-motion preferences */
+/* Map common literal Tailwind light surfaces to dark surfaces. */
+.bg-white { background-color: #111c2e !important; }
+.bg-gray-50, .bg-slate-50 { background-color: #0e192a !important; }
+.bg-gray-100, .bg-slate-100 { background-color: #18263b !important; }
+.bg-gray-200, .bg-slate-200 { background-color: #26364d !important; }
+
+.text-black, .text-gray-900, .text-gray-800, .text-slate-900, .text-slate-800 {
+  color: #edf3ff !important;
+}
+.text-gray-700, .text-gray-600, .text-slate-700, .text-slate-600 {
+  color: #b5c2d6 !important;
+}
+.text-gray-500, .text-slate-500 { color: #91a2bb !important; }
+
+.border-gray-100, .border-gray-200, .border-gray-300,
+.border-slate-100, .border-slate-200, .border-slate-300 {
+  border-color: #293951 !important;
+}
+
+/* Keep form controls legible across login, registration, report and dashboard pages. */
+input, textarea, select {
+  color: #edf3ff;
+  background-color: #111c2e;
+  border-color: #354761;
+}
+input::placeholder, textarea::placeholder {
+  color: #8193ad;
+  opacity: 1;
+}
+select option {
+  color: #edf3ff;
+  background: #111c2e;
+}
+
+/* Neutralize light browser autofill while retaining readable text. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #edf3ff;
+  box-shadow: 0 0 0 1000px #111c2e inset;
+  transition: background-color 9999s ease-out;
+}
+
+/* Darken light utility shadows and improve card separation. */
+.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+  --tw-shadow-color: rgb(0 0 0 / 0.32);
+}
+.shadow-xl { --tw-shadow: 0 20px 35px -15px rgb(0 0 0 / 0.48); }
+
+::selection {
+  color: #ffffff;
+  background: #315fc4;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
