@@ -1,7 +1,10 @@
 
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 function Footer() {
+  const { t } = useTranslation()
+
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
@@ -24,16 +27,14 @@ function Footer() {
           </Link>
 
           <p className="mt-3 max-w-md text-sm leading-6 text-text-secondary">
-            Making our campus a better place, one report at a time.
-            Together, we can build a cleaner, safer, and better campus
-            community.
+            {t('footer.description')}
           </p>
         </div>
 
         {/* Quick links */}
-        <nav aria-label="Footer navigation" className="mb-8">
+        <nav aria-label={t('footer.navigation')} className="mb-8">
           <h3 className="mb-4 text-sm font-semibold text-text-primary">
-            Quick Links
+            {t('footer.quickLinks')}
           </h3>
 
           <div className="flex flex-wrap gap-x-6 gap-y-3">
@@ -41,21 +42,21 @@ function Footer() {
               to="/"
               className="rounded-sm text-sm text-text-secondary transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
-              Home
+              {t('footer.home')}
             </Link>
 
             <Link
               to="/login"
               className="rounded-sm text-sm text-text-secondary transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
-              Login
+              {t('footer.login')}
             </Link>
 
             <Link
               to="/register"
               className="rounded-sm text-sm text-text-secondary transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
-              Register
+              {t('footer.register')}
             </Link>
           </div>
         </nav>
@@ -64,7 +65,7 @@ function Footer() {
         <div className="border-t border-border pt-6">
           <p className="text-center text-sm leading-6 text-text-secondary">
             © {new Date().getFullYear()} CampusPulse.
-            Built for a better campus community.
+            {' '}{t('footer.tagline')}
           </p>
         </div>
       </div>
