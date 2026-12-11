@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Card from '../../components/common/Card.jsx'
 import Input from '../../components/common/Input.jsx'
 import Textarea from '../../components/common/Textarea.jsx'
@@ -10,6 +11,8 @@ import CampusMap from '../../components/maps/CampusMap.jsx'
 import { campusLocations } from '../../components/maps/campusLocations.js'
 
 function ReportIssue() {
+  const { t } = useTranslation()
+
   const [formData, setFormData] = useState({
     title: '',
     category: '',
@@ -23,13 +26,15 @@ function ReportIssue() {
   // Image upload states
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
+
   useEffect(() => {
-  return () => {
-    if (imagePreview) {
-      URL.revokeObjectURL(imagePreview)
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview)
+      }
     }
-  }
-}, [imagePreview])
+  }, [imagePreview])
+
   const [imageError, setImageError] = useState('')
 
   // Form states
@@ -37,46 +42,45 @@ function ReportIssue() {
   const [successMessage, setSuccessMessage] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+
   // Possible duplicate report states
-const [possibleDuplicates, setPossibleDuplicates] = useState([])
-const [uploadedImageUrl, setUploadedImageUrl] = useState('')
+  const [possibleDuplicates, setPossibleDuplicates] = useState([])
+  const [uploadedImageUrl, setUploadedImageUrl] = useState('')
 
- 
-function handleChange(event) {
-  const { name, value } = event.target
+  function handleChange(event) {
+    const { name, value } = event.target
 
-  setFormData((previousData) => ({
-    ...previousData,
-    [name]: value,
-  }))
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }))
 
-  // Clear an old duplicate warning when the report details change
-  setPossibleDuplicates([])
-}
-
+    // Clear an old duplicate warning when the report details change
+    setPossibleDuplicates([])
+  }
 
   function handleImageChange(event) {
     const file = event.target.files[0]
 
     if (!file) return
 
-   if (!file.type.startsWith('image/')) {
-  setImageError('Please select a valid image file.')
-  setImageFile(null)
-  setImagePreview('')
-  setUploadedImageUrl('')
-  event.target.value = ''
-  return
-}
+    if (!file.type.startsWith('image/')) {
+      setImageError(t('student.reportIssue.invalidImage'))
+      setImageFile(null)
+      setImagePreview('')
+      setUploadedImageUrl('')
+      event.target.value = ''
+      return
+    }
 
-if (file.size > 5 * 1024 * 1024) {
-  setImageError('Image size must be less than 5 MB.')
-  setImageFile(null)
-  setImagePreview('')
-  setUploadedImageUrl('')
-  event.target.value = ''
-  return
-}
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError(t('student.reportIssue.imageTooLarge'))
+      setImageFile(null)
+      setImagePreview('')
+      setUploadedImageUrl('')
+      event.target.value = ''
+      return
+    }
 
     setImageError('')
     setUploadedImageUrl('')
@@ -101,155 +105,155 @@ if (file.size > 5 * 1024 * 1024) {
     const newErrors = {}
 
     if (!formData.title.trim()) {
-      newErrors.title = 'Report title is required.'
+      newErrors.title = t('student.reportIssue.titleRequired')
     } else if (
       formData.title.trim().length < 5 ||
       formData.title.trim().length > 100
     ) {
-      newErrors.title = 'Title must be between 5 and 100 characters.'
+      newErrors.title = t('student.reportIssue.titleLength')
     }
 
     if (!formData.category) {
-      newErrors.category = 'Please select an issue category.'
+      newErrors.category = t('student.reportIssue.categoryRequired')
     }
 
     if (!formData.description.trim()) {
-      newErrors.description = 'Description is required.'
+      newErrors.description = t('student.reportIssue.descriptionRequired')
     } else if (formData.description.trim().length < 20) {
-      newErrors.description = 'Description must be at least 20 characters.'
+      newErrors.description = t('student.reportIssue.descriptionLength')
     }
 
     if (!formData.location) {
-      newErrors.location = 'Please select the campus location.'
+      newErrors.location = t('student.reportIssue.locationRequired')
     }
 
     if (!coordinates) {
-      newErrors.coordinates = 'Please select a location on the map.'
+      newErrors.coordinates = t('student.reportIssue.coordinatesRequired')
     }
-const selectedCampusExists = campusLocations.some(
-  (campus) => campus.id === selectedCampus
-)
 
-if (!selectedCampusExists) {
-  newErrors.campus = 'Please select a valid campus.'
-}
+    const selectedCampusExists = campusLocations.some(
+      (campus) => campus.id === selectedCampus
+    )
+
+    if (!selectedCampusExists) {
+      newErrors.campus = t('student.reportIssue.campusRequired')
+    }
+
     setErrors(newErrors)
 
     return Object.keys(newErrors).length === 0
   }
 
-  
-async function submitReport(confirmDuplicate = false) {
-  if (isLoading || imageError) return
+  async function submitReport(confirmDuplicate = false) {
+    if (isLoading || imageError) return
 
-  setSuccessMessage('')
-  setSubmitError('')
+    setSuccessMessage('')
+    setSubmitError('')
 
-  const isValid = validateForm()
+    const isValid = validateForm()
 
-  if (!isValid) return
+    if (!isValid) return
 
-  setIsLoading(true)
+    setIsLoading(true)
 
-  try {
-    let imageUrl = uploadedImageUrl
+    try {
+      let imageUrl = uploadedImageUrl
 
-    // Upload the image only once, including when the student confirms
-    if (imageFile && !imageUrl) {
-      imageUrl = await uploadImage(imageFile)
-      setUploadedImageUrl(imageUrl)
-    }
+      // Upload the image only once, including when the student confirms
+      if (imageFile && !imageUrl) {
+        imageUrl = await uploadImage(imageFile)
+        setUploadedImageUrl(imageUrl)
+      }
 
-    const campus = campusLocations.find(
-      (item) => item.id === selectedCampus
-    )
-
-    const response = await createReport({
-      ...formData,
-      title: formData.title.trim(),
-      description: formData.description.trim(),
-      location: `${campus.name} - ${formData.location}`,
-      coordinates,
-      image: imageUrl,
-      confirmDuplicate,
-    })
-
-    setSuccessMessage(
-      response.message || 'Your report has been submitted successfully!'
-    )
-
-    setPossibleDuplicates([])
-
-    setFormData({
-      title: '',
-      category: '',
-      description: '',
-      location: '',
-    })
-
-    setCoordinates(null)
-    setSelectedCampus('endayesus')
-    setImageFile(null)
-    setImagePreview('')
-    setImageError('')
-    setUploadedImageUrl('')
-    setErrors({})
-
-    const imageInput = document.getElementById('report-image')
-
-    if (imageInput) {
-      imageInput.value = ''
-    }
-  } catch (error) {
-    const responseData = error.response?.data
-
-    if (
-      error.response?.status === 409 &&
-      responseData?.possibleDuplicate
-    ) {
-      setPossibleDuplicates(responseData.duplicates || [])
-      setSubmitError('')
-    } else {
-      setSubmitError(
-        responseData?.message ||
-        error.message ||
-        'Failed to submit your report. Please try again.'
+      const campus = campusLocations.find(
+        (item) => item.id === selectedCampus
       )
+
+      const response = await createReport({
+        ...formData,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        location: `${campus.name} - ${formData.location}`,
+        coordinates,
+        image: imageUrl,
+        confirmDuplicate,
+      })
+
+      setSuccessMessage(
+        response.message || t('student.reportIssue.success')
+      )
+
+      setPossibleDuplicates([])
+
+      setFormData({
+        title: '',
+        category: '',
+        description: '',
+        location: '',
+      })
+
+      setCoordinates(null)
+      setSelectedCampus('endayesus')
+      setImageFile(null)
+      setImagePreview('')
+      setImageError('')
+      setUploadedImageUrl('')
+      setErrors({})
+
+      const imageInput = document.getElementById('report-image')
+
+      if (imageInput) {
+        imageInput.value = ''
+      }
+    } catch (error) {
+      const responseData = error.response?.data
+
+      if (
+        error.response?.status === 409 &&
+        responseData?.possibleDuplicate
+      ) {
+        setPossibleDuplicates(responseData.duplicates || [])
+        setSubmitError('')
+      } else {
+        setSubmitError(
+          responseData?.message ||
+          error.message ||
+          t('student.reportIssue.submitError')
+        )
+      }
+    } finally {
+      setIsLoading(false)
     }
-  } finally {
-    setIsLoading(false)
   }
-}
 
-async function handleSubmit(event) {
-  event.preventDefault()
-  setPossibleDuplicates([])
-  await submitReport(false)
-}
-
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setPossibleDuplicates([])
+    await submitReport(false)
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <section>
         <p className="text-sm font-medium text-primary">
-          Student Portal
+          {t('student.reportIssue.portal')}
         </p>
 
         <h1 className="mt-2 text-3xl font-bold text-text-primary">
-          Report a Campus Issue
+          {t('student.reportIssue.title')}
         </h1>
 
         <p className="mt-2 text-text-secondary">
-          Help improve our campus by reporting problems you notice.
+          {t('student.reportIssue.description')}
         </p>
       </section>
 
       <Card padding="large">
         <form onSubmit={handleSubmit} className="space-y-6">
           <Input
-            label="Report Title"
+            label={t('student.reportIssue.reportTitle')}
             name="title"
-            placeholder="e.g. Broken streetlight near the library"
+            placeholder={t('student.reportIssue.titlePlaceholder')}
             value={formData.title}
             onChange={handleChange}
             error={errors.title}
@@ -260,7 +264,7 @@ async function handleSubmit(event) {
               htmlFor="category"
               className="mb-2 block text-sm font-medium text-text-primary"
             >
-              Issue Category
+              {t('student.reportIssue.category')}
             </label>
 
             <select
@@ -270,13 +274,15 @@ async function handleSubmit(event) {
               onChange={handleChange}
               className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
-              <option value="">Select an issue category</option>
-              <option value="water">Water Supply</option>
-              <option value="electricity">Electricity</option>
-              <option value="waste">Waste Management</option>
-              <option value="infrastructure">Infrastructure</option>
-              <option value="safety">Safety and Security</option>
-              <option value="other">Other</option>
+              <option value="">
+                {t('student.reportIssue.selectCategory')}
+              </option>
+              <option value="water">{t('student.reportIssue.water')}</option>
+              <option value="electricity">{t('student.reportIssue.electricity')}</option>
+              <option value="waste">{t('student.reportIssue.waste')}</option>
+              <option value="infrastructure">{t('student.reportIssue.infrastructure')}</option>
+              <option value="safety">{t('student.reportIssue.safety')}</option>
+              <option value="other">{t('student.reportIssue.other')}</option>
             </select>
 
             {errors.category && (
@@ -287,9 +293,9 @@ async function handleSubmit(event) {
           </div>
 
           <Textarea
-            label="Description"
+            label={t('student.reportIssue.descriptionLabel')}
             name="description"
-            placeholder="Describe the problem and explain how it affects the campus..."
+            placeholder={t('student.reportIssue.descriptionPlaceholder')}
             value={formData.description}
             onChange={handleChange}
             rows={5}
@@ -301,7 +307,7 @@ async function handleSubmit(event) {
               htmlFor="location"
               className="mb-2 block text-sm font-medium text-text-primary"
             >
-              Campus Location
+              {t('student.reportIssue.campusLocation')}
             </label>
 
             <select
@@ -311,14 +317,16 @@ async function handleSubmit(event) {
               onChange={handleChange}
               className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
-              <option value="">Select the issue location</option>
-              <option value="Main Gate">Main Gate</option>
-              <option value="Library">Library</option>
-              <option value="Student Cafeteria">Student Cafeteria</option>
-              <option value="Academic Block">Academic Block</option>
-              <option value="Dormitories">Dormitories</option>
-              <option value="Sports Field">Sports Field</option>
-              <option value="Other">Other</option>
+              <option value="">
+                {t('student.reportIssue.selectLocation')}
+              </option>
+              <option value="Main Gate">{t('student.reportIssue.mainGate')}</option>
+              <option value="Library">{t('student.reportIssue.library')}</option>
+              <option value="Student Cafeteria">{t('student.reportIssue.cafeteria')}</option>
+              <option value="Academic Block">{t('student.reportIssue.academicBlock')}</option>
+              <option value="Dormitories">{t('student.reportIssue.dormitories')}</option>
+              <option value="Sports Field">{t('student.reportIssue.sportsField')}</option>
+              <option value="Other">{t('student.reportIssue.other')}</option>
             </select>
 
             {errors.location && (
@@ -334,22 +342,22 @@ async function handleSubmit(event) {
               htmlFor="report-campus"
               className="mb-2 block text-sm font-medium text-text-primary"
             >
-              Select Campus
+              {t('student.reportIssue.selectCampus')}
             </label>
 
             <select
               id="report-campus"
               value={selectedCampus}
               onChange={(event) => {
-  setSelectedCampus(event.target.value)
-  setCoordinates(null)
-  setPossibleDuplicates([])
-  setErrors((previous) => ({
-    ...previous,
-    coordinates: '',
-    campus: '',
-  }))
-}}
+                setSelectedCampus(event.target.value)
+                setCoordinates(null)
+                setPossibleDuplicates([])
+                setErrors((previous) => ({
+                  ...previous,
+                  coordinates: '',
+                  campus: '',
+                }))
+              }}
               className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-text-primary"
             >
               {campusLocations.map((campus) => (
@@ -357,7 +365,7 @@ async function handleSubmit(event) {
                   {campus.name}
                 </option>
               ))}
-                       </select>
+            </select>
 
             {errors.campus && (
               <p className="mt-1 text-sm text-red-500">
@@ -366,36 +374,36 @@ async function handleSubmit(event) {
             )}
           </div>
 
-
           {/* Geographical Location */}
           <div>
             <h3 className="mb-2 text-sm font-medium text-text-primary">
-              Pinpoint the Issue Location
+              {t('student.reportIssue.pinpoint')}
             </h3>
 
             <p className="mb-3 text-sm text-text-secondary">
-              Click the map to mark exactly where the problem occurred.
+              {t('student.reportIssue.mapInstruction')}
             </p>
 
             <CampusMap
               campusId={selectedCampus}
-             onCampusChange={(campusId) => {
-  setSelectedCampus(campusId)
-  setPossibleDuplicates([])
-}}
-onLocationSelect={(newCoordinates) => {
-  setCoordinates(newCoordinates)
-  setPossibleDuplicates([])
-  setErrors((previous) => ({
-    ...previous,
-    coordinates: '',
-  }))
-}}
+              onCampusChange={(campusId) => {
+                setSelectedCampus(campusId)
+                setPossibleDuplicates([])
+              }}
+              onLocationSelect={(newCoordinates) => {
+                setCoordinates(newCoordinates)
+                setPossibleDuplicates([])
+                setErrors((previous) => ({
+                  ...previous,
+                  coordinates: '',
+                }))
+              }}
             />
 
             {coordinates && (
               <p className="mt-2 text-sm text-green-700">
-                Selected coordinates: {coordinates[0].toFixed(6)},{' '}
+                {t('student.reportIssue.selectedCoordinates')}{' '}
+                {coordinates[0].toFixed(6)},{' '}
                 {coordinates[1].toFixed(6)}
               </p>
             )}
@@ -413,16 +421,16 @@ onLocationSelect={(newCoordinates) => {
               htmlFor="report-image"
               className="mb-2 block text-sm font-medium text-text-primary"
             >
-              Attach an Image (Optional)
+              {t('student.reportIssue.attachImage')}
             </label>
 
             <input
-  id="report-image"
-  type="file"
-  accept="image/*,.pdf,video/*"
-  onChange={handleImageChange}
-  className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-secondary"
-/>
+              id="report-image"
+              type="file"
+              accept="image/*,.pdf,video/*"
+              onChange={handleImageChange}
+              className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-secondary"
+            />
 
             {imageError && (
               <p className="mt-2 text-sm text-red-600" role="alert">
@@ -434,7 +442,7 @@ onLocationSelect={(newCoordinates) => {
               <div className="mt-4">
                 <img
                   src={imagePreview}
-                  alt="Selected report preview"
+                  alt={t('student.reportIssue.imagePreview')}
                   className="h-48 w-full rounded-lg border border-border object-cover"
                 />
 
@@ -443,80 +451,82 @@ onLocationSelect={(newCoordinates) => {
                   onClick={removeImage}
                   className="mt-2 text-sm font-medium text-red-600 hover:underline"
                 >
-                  Remove Image
+                  {t('student.reportIssue.removeImage')}
                 </button>
               </div>
             )}
           </div>
 
-{possibleDuplicates.length > 0 && (
-  <div
-    className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 p-4"
-    role="alert"
-  >
-    <div>
-      <h3 className="font-semibold text-amber-900">
-        Possible Duplicate Report
-      </h3>
+          {possibleDuplicates.length > 0 && (
+            <div
+              className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 p-4"
+              role="alert"
+            >
+              <div>
+                <h3 className="font-semibold text-amber-900">
+                  {t('student.reportIssue.possibleDuplicate')}
+                </h3>
 
-      <p className="mt-1 text-sm text-amber-800">
-        Similar unresolved reports already exist at this location.
-        Please review them before continuing.
-      </p>
-    </div>
+                <p className="mt-1 text-sm text-amber-800">
+                  {t('student.reportIssue.duplicateDescription')}
+                </p>
+              </div>
 
-    <div className="space-y-3">
-      {possibleDuplicates.map((report) => (
-        <div
-          key={report._id}
-          className="rounded-lg border border-amber-200 bg-white p-3"
-        >
-          <h4 className="font-semibold text-text-primary">
-            {report.title}
-          </h4>
+              <div className="space-y-3">
+                {possibleDuplicates.map((report) => (
+                  <div
+                    key={report._id}
+                    className="rounded-lg border border-amber-200 bg-white p-3"
+                  >
+                    <h4 className="font-semibold text-text-primary">
+                      {report.title}
+                    </h4>
 
-          <p className="mt-1 text-sm text-text-secondary">
-            {report.description}
-          </p>
+                    <p className="mt-1 text-sm text-text-secondary">
+                      {report.description}
+                    </p>
 
-          <div className="mt-2 flex flex-wrap gap-3 text-xs text-text-secondary">
-            <span>
-              Status: {report.status}
-            </span>
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-text-secondary">
+                      <span>
+                        {t('student.reportIssue.status')}:{' '}
+                        {report.status}
+                      </span>
 
-            <span>
-              Similarity: {report.similarityScore}%
-            </span>
-          </div>
-        </div>
-      ))}
-    </div>
+                      <span>
+                        {t('student.reportIssue.similarity')}:{' '}
+                        {report.similarityScore}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-    <p className="text-sm text-amber-900">
-      If this is a separate issue, you can still submit your report.
-    </p>
+              <p className="text-sm text-amber-900">
+                {t('student.reportIssue.separateIssue')}
+              </p>
 
-    <div className="flex flex-wrap gap-3">
-      <Button
-        type="button"
-        onClick={() => submitReport(true)}
-        disabled={isLoading}
-      >
-        {isLoading ? 'Submitting...' : 'Submit Anyway'}
-      </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  onClick={() => submitReport(true)}
+                  disabled={isLoading}
+                >
+                  {isLoading
+                    ? t('student.reportIssue.submitting')
+                    : t('student.reportIssue.submitAnyway')}
+                </Button>
 
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => setPossibleDuplicates([])}
-        disabled={isLoading}
-      >
-        Cancel
-      </Button>
-    </div>
-  </div>
-)}
-
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setPossibleDuplicates([])}
+                  disabled={isLoading}
+                >
+                  {t('student.reportIssue.cancel')}
+                </Button>
+              </div>
+            </div>
+          )}
 
           {successMessage && (
             <p
@@ -541,7 +551,9 @@ onLocationSelect={(newCoordinates) => {
             className="w-full"
             disabled={isLoading}
           >
-            {isLoading ? 'Submitting...' : 'Submit Report'}
+            {isLoading
+              ? t('student.reportIssue.submitting')
+              : t('student.reportIssue.submitReport')}
           </Button>
         </form>
       </Card>
