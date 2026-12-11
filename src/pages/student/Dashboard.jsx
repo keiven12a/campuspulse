@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   FileText,
   Clock,
@@ -15,7 +16,9 @@ import { getMyReports } from '../../services/reportService'
 import { useAuth } from '../../context/useAuth'
 
 function Dashboard() {
- const { user } = useAuth() 
+  const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+
   const [reports, setReports] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -28,7 +31,7 @@ function Dashboard() {
       } catch (error) {
         setError(
           error.response?.data?.message ||
-          'Unable to load your reports.'
+          t('student.dashboard.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -36,31 +39,31 @@ function Dashboard() {
     }
 
     fetchReports()
-  }, [])
+   }, [t])
 
   const summaryCards = [
     {
-      title: 'Total Reports',
+      title: t('student.dashboard.totalReports'),
       count: reports.length,
-      description: 'All submitted reports',
+      description: t('student.dashboard.allSubmitted'),
       icon: FileText,
     },
     {
-      title: 'Pending',
+      title: t('student.dashboard.pending'),
       count: reports.filter((report) => report.status === 'pending').length,
-      description: 'Awaiting review',
+      description: t('student.dashboard.awaitingReview'),
       icon: Clock,
     },
     {
-      title: 'In Progress',
+      title: t('student.dashboard.inProgress'),
       count: reports.filter((report) => report.status === 'in-progress').length,
-      description: 'Currently being addressed',
+      description: t('student.dashboard.currentlyAddressed'),
       icon: RefreshCw,
     },
     {
-      title: 'Resolved',
+      title: t('student.dashboard.resolved'),
       count: reports.filter((report) => report.status === 'resolved').length,
-      description: 'Successfully resolved',
+      description: t('student.dashboard.successfullyResolved'),
       icon: CheckCircle,
     },
   ]
@@ -70,22 +73,24 @@ function Dashboard() {
       {/* Welcome Section */}
       <section>
         <p className="text-sm font-medium text-primary">
-          Student Portal
+          {t('student.dashboard.portal')}
         </p>
 
         <h1 className="mt-2 text-3xl font-bold text-text-primary">
-          Welcome back, {user?.name?.trim().split(/\s+/)[0] || 'Student'}!
+          {t('student.dashboard.welcome', {
+            name: user?.name?.trim().split(/\s+/)[0] || t('student.dashboard.student'),
+          })}
         </h1>
 
         <p className="mt-2 text-text-secondary">
-          Here's an overview of what's happening with your campus reports.
+          {t('student.dashboard.welcomeDescription')}
         </p>
       </section>
 
       {/* Summary Cards */}
       <section>
         <h2 className="mb-4 text-xl font-semibold text-text-primary">
-          Reports Overview
+          {t('student.dashboard.reportsOverview')}
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -120,11 +125,11 @@ function Dashboard() {
       {/* Campus Map Section */}
       <section>
         <h2 className="mb-2 text-xl font-semibold text-text-primary">
-          Campus Map
+          {t('student.dashboard.campusMap')}
         </h2>
 
         <p className="mb-4 text-sm text-text-secondary">
-          View the geographical locations of your submitted campus reports.
+          {t('student.dashboard.mapDescription')}
         </p>
 
         <Card padding="medium">
@@ -136,17 +141,17 @@ function Dashboard() {
       <section>
         <div className="mb-4">
           <h2 className="text-xl font-semibold text-text-primary">
-            Recent Reports
+            {t('student.dashboard.recentReports')}
           </h2>
 
           <p className="mt-1 text-sm text-text-secondary">
-            Keep track of your latest campus reports.
+            {t('student.dashboard.recentDescription')}
           </p>
         </div>
 
         {isLoading && (
           <p className="text-sm text-text-secondary">
-            Loading your reports...
+            {t('student.dashboard.loadingReports')}
           </p>
         )}
 
@@ -159,7 +164,7 @@ function Dashboard() {
         {!isLoading && !error && reports.length === 0 && (
           <Card padding="medium">
             <p className="text-sm text-text-secondary">
-              You haven't submitted any reports yet.
+              {t('student.dashboard.noReports')}
             </p>
           </Card>
         )}
@@ -186,7 +191,9 @@ function Dashboard() {
 
                       <span className="flex items-center gap-1">
                         <CalendarDays size={14} />
-                        {new Date(report.createdAt).toLocaleDateString()}
+                        {new Date(report.createdAt).toLocaleDateString(
+                          i18n.language === 'am' ? 'am-ET' : 'en-US'
+                        )}
                       </span>
                     </div>
                   </div>
