@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   MapPin,
   CalendarDays,
@@ -17,6 +18,7 @@ import {
 import { useAuth } from '../../context/useAuth'
 
 function MyReports() {
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
 
   const [reports, setReports] = useState([])
@@ -40,7 +42,7 @@ function MyReports() {
       } catch (error) {
         setError(
           error.response?.data?.message ||
-          'Failed to load your reports. Please try again.'
+          t('student.myReports.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -48,7 +50,7 @@ function MyReports() {
     }
 
     fetchReports()
-  }, [])
+  }, [t])
 
   // Toggle support for a report
   async function handleSupport(reportId) {
@@ -66,7 +68,7 @@ function MyReports() {
     } catch (error) {
       setSupportError(
         error.response?.data?.message ||
-        'Failed to update report support.'
+        t('student.myReports.supportError')
       )
     } finally {
       setSupportingReportId(null)
@@ -91,7 +93,9 @@ function MyReports() {
 
   // Format the MongoDB creation date
   function formatDate(date) {
-    return new Date(date).toLocaleDateString()
+    return new Date(date).toLocaleDateString(
+      i18n.language === 'am' ? 'am-ET' : 'en-US'
+    )
   }
 
   return (
@@ -99,11 +103,11 @@ function MyReports() {
       {/* Page heading */}
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
-          My Reports
+          {t('student.myReports.title')}
         </h1>
 
         <p className="mt-2 text-sm text-text-secondary">
-          View and track the issues you have reported on campus.
+          {t('student.myReports.description')}
         </p>
       </div>
 
@@ -113,34 +117,61 @@ function MyReports() {
           type="text"
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
-          placeholder="Search reports..."
+          placeholder={t('student.myReports.searchPlaceholder')}
+          aria-label={t('student.myReports.searchPlaceholder')}
           className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
         />
 
         <select
           value={selectedStatus}
           onChange={(event) => setSelectedStatus(event.target.value)}
+          aria-label={t('student.myReports.filterStatus')}
           className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
         >
-          <option value="all">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="in-progress">In Progress</option>
-          <option value="resolved">Resolved</option>
-          <option value="rejected">Rejected</option>
+          <option value="all">
+            {t('student.myReports.allStatuses')}
+          </option>
+          <option value="pending">
+            {t('student.myReports.pending')}
+          </option>
+          <option value="in-progress">
+            {t('student.myReports.inProgress')}
+          </option>
+          <option value="resolved">
+            {t('student.myReports.resolved')}
+          </option>
+          <option value="rejected">
+            {t('student.myReports.rejected')}
+          </option>
         </select>
 
         <select
           value={selectedCategory}
           onChange={(event) => setSelectedCategory(event.target.value)}
+          aria-label={t('student.myReports.filterCategory')}
           className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-primary outline-none focus:border-primary"
         >
-          <option value="all">All categories</option>
-          <option value="electricity">Electricity</option>
-          <option value="waste">Waste Management</option>
-          <option value="infrastructure">Infrastructure</option>
-          <option value="water">Water Supply</option>
-          <option value="safety">Safety and Security</option>
-          <option value="other">Other</option>
+          <option value="all">
+            {t('student.myReports.allCategories')}
+          </option>
+          <option value="electricity">
+            {t('categories.electricity')}
+          </option>
+          <option value="waste">
+            {t('categories.waste')}
+          </option>
+          <option value="infrastructure">
+            {t('categories.infrastructure')}
+          </option>
+          <option value="water">
+            {t('categories.water')}
+          </option>
+          <option value="safety">
+            {t('categories.safety')}
+          </option>
+          <option value="other">
+            {t('categories.other')}
+          </option>
         </select>
       </div>
 
@@ -148,7 +179,7 @@ function MyReports() {
       {isLoading && (
         <Card className="py-10 text-center">
           <p className="text-sm text-text-secondary">
-            Loading your reports...
+            {t('student.myReports.loading')}
           </p>
         </Card>
       )}
@@ -186,7 +217,9 @@ function MyReports() {
                       </h2>
 
                       <span className="mt-2 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                        {report.category}
+                        {t(`categories.${report.category}`, {
+                          defaultValue: report.category,
+                        })}
                       </span>
                     </div>
 
@@ -227,10 +260,10 @@ function MyReports() {
                       <ThumbsUp size={16} />
 
                       {supportingReportId === report._id
-                        ? 'Updating...'
+                        ? t('student.myReports.updating')
                         : hasSupported
-                          ? 'Supported'
-                          : 'Support'}
+                          ? t('student.myReports.supported')
+                          : t('student.myReports.support')}
 
                       <span>({supportCount})</span>
                     </button>
@@ -239,7 +272,7 @@ function MyReports() {
                       to={`/student/reports/${report._id}`}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                     >
-                      View Details
+                      {t('student.myReports.viewDetails')}
                       <ArrowRight size={16} />
                     </Link>
                   </div>
@@ -249,18 +282,18 @@ function MyReports() {
           </div>
         ) : (
           <Card className="py-10 text-center">
-  <h2 className="text-lg font-semibold text-text-primary">
-    {reports.length === 0
-      ? 'You haven’t submitted any reports yet'
-      : 'No matching reports found'}
-  </h2>
+            <h2 className="text-lg font-semibold text-text-primary">
+              {reports.length === 0
+                ? t('student.myReports.noReports')
+                : t('student.myReports.noMatchingReports')}
+            </h2>
 
-  <p className="mt-2 text-sm text-text-secondary">
-    {reports.length === 0
-      ? 'Submit your first campus issue report to get started.'
-      : 'Try changing your search or filter selections.'}
-  </p>
-</Card>
+            <p className="mt-2 text-sm text-text-secondary">
+              {reports.length === 0
+                ? t('student.myReports.noReportsDescription')
+                : t('student.myReports.noMatchingReportsDescription')}
+            </p>
+          </Card>
         )
       )}
 
