@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
   MapPin,
@@ -16,6 +17,7 @@ import { toggleReportSupport } from '../../services/reportService'
 import { useAuth } from '../../context/useAuth'
 
 function ReportDetails() {
+  const { t, i18n } = useTranslation()
   const { id } = useParams()
   const { user } = useAuth()
 
@@ -37,7 +39,7 @@ function ReportDetails() {
       } catch (error) {
         setError(
           error.response?.data?.message ||
-          'Failed to load report details.'
+          t('reportDetailsPage.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -45,7 +47,7 @@ function ReportDetails() {
     }
 
     fetchReport()
-  }, [id])
+  }, [id, t])
 
   // Check whether the logged-in student supports this report
   const hasSupported = report?.supporters?.some(
@@ -65,22 +67,31 @@ function ReportDetails() {
     } catch (error) {
       setSupportError(
         error.response?.data?.message ||
-        'Failed to update report support.'
+        t('reportDetailsPage.supportError')
       )
     } finally {
       setIsSupporting(false)
     }
   }
 
+  // Format dates according to the selected language
   function formatDate(date) {
-    return new Date(date).toLocaleDateString()
+    return new Date(date).toLocaleDateString(
+      i18n.language === 'am' ? 'am-ET' : 'en-US'
+    )
+  }
+
+  function formatDateTime(date) {
+    return new Date(date).toLocaleString(
+      i18n.language === 'am' ? 'am-ET' : 'en-US'
+    )
   }
 
   if (isLoading) {
     return (
       <Card className="py-10 text-center">
         <p className="text-sm text-text-secondary">
-          Loading report details...
+          {t('reportDetailsPage.loading')}
         </p>
       </Card>
     )
@@ -90,7 +101,7 @@ function ReportDetails() {
     return (
       <Card className="py-10 text-center">
         <h1 className="text-xl font-bold text-text-primary">
-          Unable to load report
+          {t('reportDetailsPage.unableToLoad')}
         </h1>
 
         <p className="mt-2 text-sm text-red-600" role="alert">
@@ -102,7 +113,7 @@ function ReportDetails() {
           className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft size={16} />
-          Back to My Reports
+          {t('reportDetailsPage.backToReports')}
         </Link>
       </Card>
     )
@@ -119,16 +130,16 @@ function ReportDetails() {
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft size={16} />
-        Back to My Reports
+        {t('reportDetailsPage.backToReports')}
       </Link>
 
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
-          Report Details
+          {t('reportDetailsPage.title')}
         </h1>
 
         <p className="mt-2 text-sm text-text-secondary">
-          View the complete information about your submitted issue.
+          {t('reportDetailsPage.description')}
         </p>
       </div>
 
@@ -140,7 +151,9 @@ function ReportDetails() {
             </h2>
 
             <span className="mt-3 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-              {report.category}
+              {t(`categories.${report.category}`, {
+                defaultValue: report.category,
+              })}
             </span>
           </div>
 
@@ -149,7 +162,7 @@ function ReportDetails() {
 
         <div>
           <h3 className="mb-2 text-sm font-semibold text-text-primary">
-            Description
+            {t('reportDetailsPage.descriptionLabel')}
           </h3>
 
           <p className="text-sm leading-7 text-text-secondary">
@@ -160,12 +173,12 @@ function ReportDetails() {
         {report.image && (
           <div>
             <h3 className="mb-2 text-sm font-semibold text-text-primary">
-              Attached Image
+              {t('reportDetailsPage.attachedImage')}
             </h3>
 
             <img
               src={report.image}
-              alt="Campus issue"
+              alt={t('reportDetailsPage.imageAlt')}
               className="max-h-96 w-full rounded-lg border border-border object-cover"
             />
           </div>
@@ -175,11 +188,13 @@ function ReportDetails() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-text-primary">
-                Support this report
+                {t('reportDetailsPage.supportReport')}
               </p>
 
               <p className="mt-1 text-xs text-text-secondary">
-                {supportCount} {supportCount === 1 ? 'person' : 'people'} supporting
+                {t('reportDetailsPage.supportCount', {
+                  count: supportCount,
+                })}
               </p>
             </div>
 
@@ -196,10 +211,10 @@ function ReportDetails() {
             >
               <ThumbsUp size={16} />
               {isSupporting
-                ? 'Updating...'
+                ? t('reportDetailsPage.updating')
                 : hasSupported
-                  ? 'Supported'
-                  : 'Support'}
+                  ? t('reportDetailsPage.supported')
+                  : t('reportDetailsPage.support')}
             </button>
           </div>
 
@@ -209,13 +224,14 @@ function ReportDetails() {
             </p>
           )}
         </div>
+
         {/* Report status timeline */}
         <div className="border-t border-border pt-5">
           <div className="mb-4 flex items-center gap-2">
             <History size={18} className="text-primary" />
 
             <h3 className="text-sm font-semibold text-text-primary">
-              Status Timeline
+              {t('reportDetailsPage.statusTimeline')}
             </h3>
           </div>
 
@@ -233,7 +249,9 @@ function ReportDetails() {
 
                   <div className="flex-1 pb-2">
                     <p className="text-sm font-semibold capitalize text-text-primary">
-                      {entry.status.replace('-', ' ')}
+                      {t(`status.${entry.status}`, {
+                        defaultValue: entry.status.replace('-', ' '),
+                      })}
                     </p>
 
                     {entry.note && (
@@ -243,7 +261,7 @@ function ReportDetails() {
                     )}
 
                     <p className="mt-1 text-xs text-text-secondary">
-                      {new Date(entry.changedAt).toLocaleString()}
+                      {formatDateTime(entry.changedAt)}
                     </p>
                   </div>
                 </div>
@@ -251,16 +269,19 @@ function ReportDetails() {
             </div>
           ) : (
             <p className="text-sm text-text-secondary">
-              No status history recorded yet.
+              {t('reportDetailsPage.noStatusHistory')}
             </p>
           )}
         </div>
+
         <div className="grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2">
           <div className="flex items-start gap-3">
             <MapPin size={18} className="mt-1 text-primary" />
 
             <div>
-              <p className="text-xs text-text-secondary">Location</p>
+              <p className="text-xs text-text-secondary">
+                {t('reportDetailsPage.location')}
+              </p>
               <p className="mt-1 text-sm font-medium text-text-primary">
                 {report.location}
               </p>
@@ -271,7 +292,9 @@ function ReportDetails() {
             <CalendarDays size={18} className="mt-1 text-primary" />
 
             <div>
-              <p className="text-xs text-text-secondary">Date submitted</p>
+              <p className="text-xs text-text-secondary">
+                {t('reportDetailsPage.dateSubmitted')}
+              </p>
               <p className="mt-1 text-sm font-medium text-text-primary">
                 {formatDate(report.createdAt)}
               </p>
