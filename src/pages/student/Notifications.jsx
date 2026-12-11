@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bell, CheckCheck, Clock, FileText } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
@@ -10,18 +11,23 @@ import {
 import { useAuth } from '../../context/useAuth'
 
 function Notifications() {
+  const { t, i18n } = useTranslation()
+
   const [notifications, setNotifications] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isMarkingAll, setIsMarkingAll] = useState(false)
   const [markingNotificationId, setMarkingNotificationId] = useState(null)
-const { user } = useAuth()
-const isAdmin = user?.role === 'admin'
 
-const reportPath = (reportId) =>
-  isAdmin
-    ? `/admin/reports/${reportId}`
-    : `/student/reports/${reportId}`
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
+
+  const reportPath = (reportId) =>
+    isAdmin
+      ? `/admin/reports/${reportId}`
+      : `/student/reports/${reportId}`
+
+  // Fetch notifications
   useEffect(() => {
     const loadNotifications = async () => {
       try {
@@ -33,7 +39,7 @@ const reportPath = (reportId) =>
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            'Failed to load notifications. Please try again.'
+            t('notificationsPage.loadError')
         )
       } finally {
         setIsLoading(false)
@@ -41,76 +47,83 @@ const reportPath = (reportId) =>
     }
 
     loadNotifications()
-  }, [])
+  }, [t])
 
   const unreadCount = notifications.filter(
     (notification) => !notification.isRead
   ).length
 
+  // Mark an individual notification as read
   const handleMarkAsRead = async (notificationId) => {
-  try {
-    setMarkingNotificationId(notificationId)
-    setError('')
+    try {
+      setMarkingNotificationId(notificationId)
+      setError('')
 
-    await markNotificationAsRead(notificationId)
+      await markNotificationAsRead(notificationId)
 
-    setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) =>
-        notification._id === notificationId
-          ? { ...notification, isRead: true }
-          : notification
+      setNotifications((currentNotifications) =>
+        currentNotifications.map((notification) =>
+          notification._id === notificationId
+            ? { ...notification, isRead: true }
+            : notification
+        )
       )
-    )
-  } catch (err) {
-    setError(
-      err.response?.data?.message ||
-        'Could not mark notification as read.'
-    )
-  } finally {
-    setMarkingNotificationId(null)
-  }
-}
-
-  const handleMarkAllAsRead = async () => {
-  try {
-    setIsMarkingAll(true)
-    setError('')
-
-    await markAllNotificationsAsRead()
-
-    setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) => ({
-        ...notification,
-        isRead: true,
-      }))
-    )
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          'Could not mark all notifications as read.'
+          t('notificationsPage.markReadError')
+      )
+    } finally {
+      setMarkingNotificationId(null)
+    }
+  }
+
+  // Mark all notifications as read
+  const handleMarkAllAsRead = async () => {
+    try {
+      setIsMarkingAll(true)
+      setError('')
+
+      await markAllNotificationsAsRead()
+
+      setNotifications((currentNotifications) =>
+        currentNotifications.map((notification) => ({
+          ...notification,
+          isRead: true,
+        }))
+      )
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          t('notificationsPage.markAllReadError')
       )
     } finally {
       setIsMarkingAll(false)
     }
   }
 
+  // Format notification date and time
   const formatDate = (date) =>
-    new Date(date).toLocaleString()
+    new Date(date).toLocaleString(
+      i18n.language === 'am' ? 'am-ET' : 'en-US'
+    )
 
   return (
     <section>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-  <p className="text-sm font-medium text-primary">
-    {isAdmin ? 'Administration' : 'Student Portal'}
-  </p>
+          <p className="text-sm font-medium text-primary">
+            {isAdmin
+              ? t('notificationsPage.administration')
+              : t('notificationsPage.studentPortal')}
+          </p>
 
-  <h1 className="mt-2 text-3xl font-bold text-text-primary">
-    Notifications
-  </h1>
+          <h1 className="mt-2 text-3xl font-bold text-text-primary">
+            {t('notificationsPage.title')}
+          </h1>
 
           <p className="mt-2 text-text-secondary">
-            Stay updated on changes to your campus reports.
+            {t('notificationsPage.description')}
           </p>
         </div>
 
@@ -122,7 +135,9 @@ const reportPath = (reportId) =>
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CheckCheck size={17} />
-            {isMarkingAll ? 'Updating...' : 'Mark all as read'}
+            {isMarkingAll
+              ? t('notificationsPage.updating')
+              : t('notificationsPage.markAllAsRead')}
           </button>
         )}
       </div>
@@ -138,24 +153,26 @@ const reportPath = (reportId) =>
 
       {isLoading ? (
         <div className="rounded-xl border border-border bg-surface p-10 text-center text-text-secondary">
-          Loading notifications...
+          {t('notificationsPage.loading')}
         </div>
       ) : notifications.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface px-6 py-14 text-center">
           <Bell className="mx-auto text-text-secondary" size={36} />
 
           <h2 className="mt-4 text-lg font-semibold text-text-primary">
-            No notifications yet
+            {t('notificationsPage.noNotifications')}
           </h2>
 
           <p className="mt-2 text-sm text-text-secondary">
-            Updates about your reports will appear here.
+            {t('notificationsPage.noNotificationsDescription')}
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
-            {unreadCount} unread notification{unreadCount === 1 ? '' : 's'}
+            {t('notificationsPage.unreadCount', {
+              count: unreadCount,
+            })}
           </p>
 
           {notifications.map((notification) => (
@@ -180,7 +197,7 @@ const reportPath = (reportId) =>
 
                     {!notification.isRead && (
                       <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                        New
+                        {t('notificationsPage.new')}
                       </span>
                     )}
                   </div>
@@ -197,7 +214,7 @@ const reportPath = (reportId) =>
 
                     {notification.report && (
                       <Link
-                       to={reportPath(notification.report._id)}
+                        to={reportPath(notification.report._id)}
                         onClick={() => {
                           if (!notification.isRead) {
                             handleMarkAsRead(notification._id)
@@ -205,21 +222,21 @@ const reportPath = (reportId) =>
                         }}
                         className="font-semibold text-primary hover:underline"
                       >
-                        View report
+                        {t('notificationsPage.viewReport')}
                       </Link>
                     )}
 
                     {!notification.isRead && (
-           <button
-                  type="button"
-                  onClick={() => handleMarkAsRead(notification._id)}
-                  disabled={markingNotificationId !== null}
-                  className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {markingNotificationId === notification._id
-                    ? 'Updating...'
-                    : 'Mark as read'}
-          </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMarkAsRead(notification._id)}
+                        disabled={markingNotificationId !== null}
+                        className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {markingNotificationId === notification._id
+                          ? t('notificationsPage.updating')
+                          : t('notificationsPage.markAsRead')}
+                      </button>
                     )}
                   </div>
                 </div>
